@@ -113,8 +113,11 @@ function saveErr(e){
    Fill in config.js with your Supabase project URL and anon key. Without them the app still works,
    saving ideas only in this browser. */
 const CFG = window.BRAINFOAM_CONFIG || {};
-const CONFIGURED = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && !/YOUR_/.test(CFG.supabaseUrl + CFG.supabaseAnonKey) && window.supabase);
-const SB = CONFIGURED ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:false, storageKey:'brainfoam-auth'}}) : null;
+const clean = v => /YOUR_SUPABASE/.test(v = String(v || '').trim()) ? '' : v;
+const CFG_URL = clean(CFG.supabaseUrl).replace(/^YOUR_/, '').replace(/\/+$/, ''), CFG_KEY = clean(CFG.supabaseAnonKey).replace(/^YOUR_/, '');
+const CONFIG_PROBLEM = !CFG_URL || !CFG_KEY ? '' : !/^https:\/\/[\w.-]+$/.test(CFG_URL) ? 'The Supabase URL in config.js should look like https://abcdefgh.supabase.co' : /^sb_secret_/.test(CFG_KEY) ? 'config.js has the SECRET key. Use the publishable key instead, and delete the secret key in Supabase.' : '';
+const CONFIGURED = !!(CFG_URL && CFG_KEY && !CONFIG_PROBLEM && window.supabase);
+const SB = CONFIGURED ? window.supabase.createClient(CFG_URL, CFG_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:false, storageKey:'brainfoam-auth'}}) : null;
 const EMAIL_DOMAIN = CFG.emailDomain || 'users.brainfoam.app';
 const nameToEmail = u => u.toLowerCase() + '@' + EMAIL_DOMAIN;
 let USERNAME = '';
@@ -935,6 +938,7 @@ async function boot(){
   } else {
     store = makeLocalStore(); ideaStore = store;
     $('#acctNote').textContent = 'The online part is not set up yet, so ideas are saved only in this browser. Follow the guide to add Supabase for sign-in and syncing.';
+    if (CONFIG_PROBLEM) { $('#acctNote').textContent = 'Sign-in is off: ' + CONFIG_PROBLEM + ' Until then, ideas are saved only in this browser.'; setTimeout(() => toast(CONFIG_PROBLEM), 1500); setSide(true); }
   }
   store.subscribe(onPrivate, () => { clearTimeout(loadT); status("Couldn't load your ideas. Reload to try again."); });
 }

@@ -24,14 +24,14 @@ You need two free accounts: GitHub (you have this) and Supabase.
 Brainfoam uses usernames, not real emails, so there is no email to confirm.
 
 ### 4. Connect the website to Supabase
-1. In Supabase, open **Project Settings** (gear icon) → **API** (on some versions: **Data API** and **API Keys**).
-2. Copy the **Project URL** (looks like `https://abcdefgh.supabase.co`).
-3. Copy the **anon public** key (a long text starting with `eyJ`).
-4. Here on GitHub, open [`config.js`](config.js) and click the pencil icon to edit it.
-5. Replace `YOUR_SUPABASE_PROJECT_URL` with the URL and `YOUR_SUPABASE_ANON_KEY` with the key. Keep the quote marks around them.
-6. Click **Commit changes**.
+1. In Supabase, click **Connect** at the top of your project (or open **Project Settings** → **Data API**). Copy the **Project URL**. It looks like `https://abcdefgh.supabase.co`.
+2. Open **Project Settings** → **API Keys**. Copy the **Publishable key** (starts with `sb_publishable_`).
+   **Never use the Secret key** (`sb_secret_...`). It unlocks everything and this website is public.
+3. Here on GitHub, open [`config.js`](config.js) and click the pencil icon to edit it.
+4. Replace `YOUR_SUPABASE_PROJECT_URL` with the URL, and put the publishable key in the second line. Keep the quote marks, and delete the `YOUR_` part.
+5. Click **Commit changes**. The site updates in about a minute.
 
-These two values are meant to be public. The database rules from step 2 make sure people only see their own ideas.
+The URL and the publishable key are meant to be public. The database rules from step 2 make sure people only see their own ideas.
 
 ### 5. Turn on the website
 1. In this repository, open **Settings** → **General**, scroll to the bottom, **Change visibility** → **Make public**.
@@ -59,4 +59,4 @@ These two values are meant to be public. The database rules from step 2 make sur
 | `config.js` | Your Supabase URL and key |
 | `supabase/setup.sql` | Database tables and privacy rules (run once) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Lets you install it as an app |
-| `vendor/supabase.js` | Supabase's own library (v2.49.4, MIT licence) |
+| `vendor/supabase.js` | Supabase's own library (v2.119.0, MIT licence) |
