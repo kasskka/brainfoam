@@ -114,7 +114,7 @@ function saveErr(e){
    saving ideas only in this browser. */
 const CFG = window.BRAINFOAM_CONFIG || {};
 const clean = v => /YOUR_SUPABASE/.test(v = String(v || '').trim()) ? '' : v;
-const CFG_URL = clean(CFG.supabaseUrl).replace(/^YOUR_/, '').replace(/\/+$/, ''), CFG_KEY = clean(CFG.supabaseAnonKey).replace(/^YOUR_/, '');
+const CFG_URL = clean(CFG.supabaseUrl).replace(/^YOUR_/, '').replace(/\/(rest|auth)\/v1.*$/, '').replace(/\/+$/, ''), CFG_KEY = clean(CFG.supabaseAnonKey).replace(/^YOUR_/, '');
 const CONFIG_PROBLEM = !CFG_URL || !CFG_KEY ? '' : !/^https:\/\/[\w.-]+$/.test(CFG_URL) ? 'The Supabase URL in config.js should look like https://abcdefgh.supabase.co' : /^sb_secret_/.test(CFG_KEY) ? 'config.js has the SECRET key. Use the publishable key instead, and delete the secret key in Supabase.' : '';
 const CONFIGURED = !!(CFG_URL && CFG_KEY && !CONFIG_PROBLEM && window.supabase);
 const SB = CONFIGURED ? window.supabase.createClient(CFG_URL, CFG_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:false, storageKey:'brainfoam-auth'}}) : null;
